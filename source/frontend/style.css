@@ -27,12 +27,15 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
   line-height: 1.5;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .app {
   max-width: 1340px;
+  width: 100%;
   margin: 0 auto;
   padding: 14px 18px 36px;
+  overflow-x: hidden;
 }
 
 /* ---- Header ---- */
@@ -278,27 +281,67 @@ select option { background: var(--surface); color: var(--text); }
 }
 .squad-limit-msg.show { display: block; }
 
+/* ---- Player cards (mobile) ---- */
+.player-cards { display: none; padding: 4px 8px 8px; }
+.pcard {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  background: var(--surface2);
+}
+.pcard.taken { opacity: 0.42; }
+.pcard-head { display: flex; align-items: center; gap: 10px; }
+.pcard-head .pos-badge {
+  width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-size: 0.7rem; font-weight: 800; color: #000; flex-shrink: 0;
+}
+.pos-badge.gkp { background: var(--pos-gkp); }
+.pos-badge.def { background: var(--pos-def); }
+.pos-badge.mid { background: var(--pos-mid); }
+.pos-badge.fwd { background: var(--pos-fwd); }
+.pcard-id { flex: 1; min-width: 0; }
+.pcard-name { font-weight: 700; font-size: 0.98rem; }
+.pcard-club { font-size: 0.72rem; color: var(--text3); }
+.pcard-ds { font-weight: 800; font-size: 1.15rem; }
+.pcard-stats {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 9px 0 10px;
+  font-size: 0.73rem; color: var(--text3);
+}
+.pcard-stats span { display: inline-flex; align-items: baseline; gap: 3px; }
+.pcard-stats b { color: var(--text); font-weight: 700; }
+.pcard-actions { display: flex; gap: 8px; }
+.pcard-actions button { flex: 1; min-width: 0; padding: 8px; font-size: 0.8rem; }
+
+/* Desktop: actions column stays on one line */
+.pl-actions { white-space: nowrap; }
+.pl-actions button + button { margin-left: 4px; }
+
 /* ---- Responsive ---- */
 @media (max-width: 900px) {
   .main-grid { grid-template-columns: 1fr; }
   .pos-strip { grid-template-columns: repeat(2, 1fr); }
   .hero-card { flex-direction: column; text-align: center; }
   .hero-score { width: 100%; }
-  .table-wrap { max-height: 40vh; }
-  .player-table { font-size: 0.72rem; }
-  .player-table th, .player-table td { padding: 6px 4px; }
+}
+
+@media (max-width: 760px) {
+  .table-wrap { max-height: 46vh; }
 }
 
 @media (max-width: 600px) {
-  html { font-size: 12px; }
-  .app { padding: 8px 8px 20px; }
-  .hbar { padding: 8px 12px; }
+  .app { padding: 8px 8px 24px; }
+  .hbar { padding: 10px 12px; gap: 8px; }
+  .hbar-left { flex: 1; }
   .hbar-center { order: 3; width: 100%; }
-  .turn-indicator { min-width: auto; width: 100%; }
-  .pos-strip { grid-template-columns: 1fr 1fr; gap: 4px; }
-  .player-table { font-size: 0.68rem; }
-  .player-table th, .player-table td { padding: 5px 3px; }
-  .btn-pick, .btn-taken { padding: 4px 8px; min-width: 0; font-size: 0.7rem; }
-  .filter-bar { flex-direction: column; }
-  .filter-bar input[type=search] { width: 100%; }
+  .turn-indicator { width: 100%; min-width: 0; }
+  .hbar-right .btn { padding: 6px 10px; }
+  .hero-card { padding: 16px; }
+  .pos-strip { gap: 6px; }
+  .pos-card { padding: 10px; }
+  .filter-bar { flex-wrap: wrap; padding: 8px; }
+  .filter-bar input[type=search] { flex: 1 1 100%; }
+  .filter-bar select { flex: 1 1 45%; }
+  .panel-head { padding: 10px; }
+  .player-cards { padding: 4px 6px 8px; }
 }

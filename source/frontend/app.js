@@ -278,7 +278,17 @@
     });
   }
 
-  // --- Player TABLE ---
+  // --- Player list (table on desktop, cards on mobile) ---
+  function isMobile() { return window.matchMedia('(max-width: 760px)').matches; }
+
+  function actionButtons(p, isTaken, alreadyMine, limitReached) {
+    if (alreadyMine) return '<button class="btn-mine" disabled>W składzie</button>';
+    if (isTaken) return '<button class="btn-taken" disabled>Zajęty</button>';
+    if (limitReached) return '<button class="btn-taken" disabled>Limit pozycji</button>';
+    return '<button class="btn-pick" onclick="takePlayer(\'' + p.id + '\', true)">Wybierz</button>' +
+      '<button class="btn-taken" onclick="markTaken(\'' + p.id + '\')">Zajęty</button>';
+  }
+
   function renderMarket() {
     var q = (document.getElementById('search').value || '').trim().toLowerCase();
     var pos = document.getElementById('filter-pos').value;
@@ -302,41 +312,68 @@
     document.getElementById('market-count').textContent =
       filtered.filter(function (p) { return !taken[p.id]; }).length + ' / ' + filtered.length;
 
-    var html = '';
-    sorted.forEach(function (p) {
-      var isTaken = !!taken[p.id];
-      var alreadyMine = state.picks.some(function (x) { return x.playerId === p.id && x.mine; });
-      var limitReached = !isTaken && myCounts[p.position] >= SQUAD_LIMITS[p.position];
-      var ds = p.draft_score || 0;
-      var bg = isTaken ? 'transparent' : scoreColor(ds);
+    var mobile = isMobile();
+    document.querySelector('.table-wrap').style.display = mobile ? 'none' : '';
+    document.getElementById('player-cards').style.display = mobile ? 'block' : 'none';
 
-      var btnHtml;
-      if (alreadyMine) {
-        btnHtml = '<button class="btn-mine" disabled>W składzie</button>';
-      } else if (isTaken) {
-        btnHtml = '<button class="btn-taken" disabled>Zajęty</button>';
-      } else {
-        btnHtml = '<button class="btn-pick" onclick="takePlayer(\'' + p.id + '\', true)">Wybierz</button>' +
-          '<button class="btn-taken" onclick="markTaken(\'' + p.id + '\')" style="margin-left:4px;">Zajęty</button>';
-      }
-
-      html += '<tr class="' + (isTaken ? 'taken' : '') + '" style="background:' + bg + '">' +
-        '<td><span class="pl-name">' + esc(p.name) + '</span><br><span class="pl-club">' + esc(p.club) + '</span></td>' +
-        '<td><span class="pos-dot ' + p.position.toLowerCase() + '"></span>' + p.position + '</td>' +
-        '<td class="right pl-price">£' + p.price.toFixed(1) + 'm</td>' +
-        '<td class="right pl-pts">' + (p.points_last_season || 0).toFixed(0) + '</td>' +
-        '<td class="right pl-form">' + (p.form || 0).toFixed(1) + '</td>' +
-        '<td class="right pl-xg">' + (p.xG || 0).toFixed(1) + '</td>' +
-        '<td class="right pl-xa">' + (p.xA || 0).toFixed(1) + '</td>' +
-        '<td class="right pl-ict">' + (p.ict_index || 0).toFixed(0) + '</td>' +
-        '<td class="right pl-xp">' + (p.xP || 0).toFixed(1) + '</td>' +
-        '<td class="right pl-proj">' + Math.round(p.projected_points || 0) + '</td>' +
-        '<td class="right pl-ds" style="color:' + scoreTextColor(ds) + ';font-weight:800;">' + ds + '</td>' +
-        '<td style="white-space:nowrap;">' + btnHtml + '</td>' +
-        '</tr>';
-    });
-
-    document.getElementById('player-tbody').innerHTML = html || '<tr><td colspan="12" style="padding:16px;color:var(--text3);text-align:center;">Brak wyników.</td></tr>';
+    if (mobile) {
+      var ch = '';
+      sorted.forEach(function (p) {
+        var isTaken = !!taken[p.id];
+        var alreadyMine = state.picks.some(function (x) { return x.playerId === p.id && x.mine; });
+        var limitReached = !isTaken && !alreadyMine && myCounts[p.position] >= SQUAD_LIMITS[p.position];
+        var ds = p.draft_score || 0;
+        var btns = actionButtons(p, isTaken, alreadyMine, limitReached);
+        ch += '<div class="pcard' + (isTaken ? ' taken' : '') + '">' +
+          '<div class="pcard-head">' +
+            '<span class="pos-badge ' + p.position.toLowerCase() + '">' + p.position + '</span>' +
+            '<div class="pcard-id">' +
+              '<div class="pcard-name">' + esc(p.name) + '</div>' +
+              '<div class="pcard-club">' + esc(p.club) + ' · £' + p.price.toFixed(1) + 'm</div>' +
+            '</div>' +
+            '<div class="pcard-ds" style="color:' + scoreTextColor(ds) + '">' + ds + '</div>' +
+          '</div>' +
+          '<div class="pcard-stats">' +
+            '<span><b>' + (p.points_last_season || 0).toFixed(0) + '</b>Pkt</span>' +
+            '<span><b>' + (p.form || 0).toFixed(1) + '</b>Forma</span>' +
+            '<span><b>' + (p.xG || 0).toFixed(1) + '</b>xG</span>' +
+            '<span><b>' + (p.xA || 0).toFixed(1) + '</b>xA</span>' +
+            '<span><b>' + (p.ict_index || 0).toFixed(0) + '</b>ICT</span>' +
+            '<span><b>' + (p.xP || 0).toFixed(1) + '</b>xP</span>' +
+            '<span><b>' + Math.round(p.projected_points || 0) + '</b>Proj</span>' +
+          '</div>' +
+          '<div class="pcard-actions">' + btns + '</div>' +
+        '</div>';
+      });
+      document.getElementById('player-cards').innerHTML = ch || '<p style="padding:16px;color:var(--text3);text-align:center;">Brak wyników.</p>';
+      document.getElementById('player-tbody').innerHTML = '';
+    } else {
+      var html = '';
+      sorted.forEach(function (p) {
+        var isTaken = !!taken[p.id];
+        var alreadyMine = state.picks.some(function (x) { return x.playerId === p.id && x.mine; });
+        var limitReached = !isTaken && !alreadyMine && myCounts[p.position] >= SQUAD_LIMITS[p.position];
+        var ds = p.draft_score || 0;
+        var bg = isTaken ? 'transparent' : scoreColor(ds);
+        var btnHtml = actionButtons(p, isTaken, alreadyMine, limitReached);
+        html += '<tr class="' + (isTaken ? 'taken' : '') + '" style="background:' + bg + '">' +
+          '<td><span class="pl-name">' + esc(p.name) + '</span><br><span class="pl-club">' + esc(p.club) + '</span></td>' +
+          '<td><span class="pos-dot ' + p.position.toLowerCase() + '"></span>' + p.position + '</td>' +
+          '<td class="right pl-price">£' + p.price.toFixed(1) + 'm</td>' +
+          '<td class="right pl-pts">' + (p.points_last_season || 0).toFixed(0) + '</td>' +
+          '<td class="right pl-form">' + (p.form || 0).toFixed(1) + '</td>' +
+          '<td class="right pl-xg">' + (p.xG || 0).toFixed(1) + '</td>' +
+          '<td class="right pl-xa">' + (p.xA || 0).toFixed(1) + '</td>' +
+          '<td class="right pl-ict">' + (p.ict_index || 0).toFixed(0) + '</td>' +
+          '<td class="right pl-xp">' + (p.xP || 0).toFixed(1) + '</td>' +
+          '<td class="right pl-proj">' + Math.round(p.projected_points || 0) + '</td>' +
+          '<td class="right pl-ds" style="color:' + scoreTextColor(ds) + ';font-weight:800;">' + ds + '</td>' +
+          '<td class="pl-actions">' + btnHtml + '</td>' +
+          '</tr>';
+      });
+      document.getElementById('player-tbody').innerHTML = html || '<tr><td colspan="12" style="padding:16px;color:var(--text3);text-align:center;">Brak wyników.</td></tr>';
+      document.getElementById('player-cards').innerHTML = '';
+    }
     renderHeaders();
   }
 
@@ -405,6 +442,11 @@
     document.getElementById('filter-pos').addEventListener('change', renderMarket);
     document.getElementById('filter-club').addEventListener('change', renderMarket);
     document.getElementById('filter-status').addEventListener('change', renderMarket);
+    var _lastMobile = isMobile();
+    window.addEventListener('resize', function () {
+      var m = isMobile();
+      if (m !== _lastMobile) { _lastMobile = m; renderMarket(); }
+    });
     init();
   });
 

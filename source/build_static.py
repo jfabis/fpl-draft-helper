@@ -18,9 +18,16 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 DEPLOY = os.path.join(BASE, "deploy")
 os.makedirs(DEPLOY, exist_ok=True)
 
-# 1. Pobierz przetworzone dane z dzialajacego backendu
-print("Pobieram dane z backendu (127.0.0.1:8000)...")
-data = json.loads(urllib.request.urlopen("http://127.0.0.1:8000/api/players", timeout=15).read())
+# 1. Pobierz przetworzone dane z dzialajacego backendu (albo z cache)
+CACHE = os.path.join(BASE, "players_cache.json")
+try:
+    print("Pobieram dane z backendu (127.0.0.1:8000)...")
+    data = json.loads(urllib.request.urlopen("http://127.0.0.1:8000/api/players", timeout=15).read())
+    with open(CACHE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+except Exception as e:
+    print(f"  Backend niedostepny ({e}); uzywam players_cache.json")
+    data = json.load(open(CACHE, encoding="utf-8"))
 print(f"  {len(data)} graczy")
 
 # 2. Wczytaj zrodla frontendu
