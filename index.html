@@ -53,7 +53,7 @@ body {
   flex-wrap: wrap; gap: 10px;
 }
 .hbar-left { display: flex; align-items: center; gap: 12px; }
-.logo { font-size: 1.1rem; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+.logo { font-size: 1.1rem; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; white-space: nowrap; }
 .logo span { color: var(--text); font-weight: 600; }
 .badge { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .badge.live { background: var(--accent); }
@@ -351,6 +351,9 @@ select option { background: var(--surface); color: var(--text); }
   .filter-bar select { flex: 1 1 45%; }
   .panel-head { padding: 10px; }
   .player-cards { padding: 4px 6px 8px; }
+  .date-suffix { display: none; }
+  .hbar-left { gap: 8px; }
+  .hint { font-size: 0.68rem; }
 }
 
 </style>
@@ -538,7 +541,7 @@ select option { background: var(--surface); color: var(--text); }
 
   function updateBackendStatus(ok) {
     document.getElementById('bdot').className = 'badge ' + (ok ? 'live' : 'off');
-    document.getElementById('bmsg').textContent = players.length + ' graczy · dane z 2026-12-29';
+    document.getElementById('bmsg').innerHTML = players.length + ' graczy<span class="date-suffix"> · dane z 2026-12-29</span>';
   }
 
   function populateClubFilter() {

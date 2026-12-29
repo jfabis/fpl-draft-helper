@@ -106,7 +106,7 @@ old_status = """  function updateBackendStatus(ok) {
   }"""
 new_status = """  function updateBackendStatus(ok) {
     document.getElementById('bdot').className = 'badge ' + (ok ? 'live' : 'off');
-    document.getElementById('bmsg').textContent = players.length + ' graczy · dane z __DATA_DATE__';
+    document.getElementById('bmsg').innerHTML = players.length + ' graczy<span class="date-suffix"> · dane z __DATA_DATE__</span>';
   }"""
 assert old_status in app, "Blok updateBackendStatus() nie znaleziony"
 app = app.replace(old_status, new_status)
