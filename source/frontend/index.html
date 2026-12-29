@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPL Draft Helper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="hbar">
+      <div class="hbar-left">
+        <h1 class="logo"><span>FPL</span> Draft</h1>
+        <span class="badge live" id="bdot"></span>
+        <span class="hint" id="bmsg">Backend</span>
+      </div>
+      <div class="hbar-center">
+        <div class="turn-indicator" id="turnbox">
+          <span id="turn-label">0 / 15 w składzie</span>
+          <span id="turn-sub">0 wybranych łącznie</span>
+        </div>
+      </div>
+      <div class="hbar-right">
+        <button class="btn sm ghost" id="undo-btn">↩ Cofnij</button>
+        <button class="btn sm danger" id="reset-btn">Reset</button>
+      </div>
+    </header>
+
+    <section class="hero-card" id="hero-section">
+      <div class="hero-avatar" id="hero-initials">??</div>
+      <div class="hero-info">
+        <div class="hero-label">Prognoza sezonu (punkty)</div>
+        <div class="hero-name" id="hero-name">—</div>
+        <div class="hero-meta" id="hero-meta"></div>
+        <div class="hero-stats" id="hero-stats"></div>
+        <div class="hero-reason" id="hero-reason"></div>
+      </div>
+      <div class="hero-score">
+        <div class="hero-proj" id="hero-proj">—</div>
+        <div class="hero-proj-label">proj. pkt</div>
+        <button class="btn primary hero-pick-btn" id="hero-pick-btn" disabled>—</button>
+      </div>
+    </section>
+
+    <section class="pos-strip" id="pos-strip">
+      <div class="pos-card gkp" id="pos-gkp">
+        <div class="pos-label">Bramkarz</div>
+        <div class="pos-name">—</div>
+        <div class="pos-stat">—</div>
+        <button class="btn sm primary pos-pick-btn" disabled>Wybierz</button>
+      </div>
+      <div class="pos-card def" id="pos-def">
+        <div class="pos-label">Obrońca</div>
+        <div class="pos-name">—</div>
+        <div class="pos-stat">—</div>
+        <button class="btn sm primary pos-pick-btn" disabled>Wybierz</button>
+      </div>
+      <div class="pos-card mid" id="pos-mid">
+        <div class="pos-label">Pomocnik</div>
+        <div class="pos-name">—</div>
+        <div class="pos-stat">—</div>
+        <button class="btn sm primary pos-pick-btn" disabled>Wybierz</button>
+      </div>
+      <div class="pos-card fwd" id="pos-fwd">
+        <div class="pos-label">Napastnik</div>
+        <div class="pos-name">—</div>
+        <div class="pos-stat">—</div>
+        <button class="btn sm primary pos-pick-btn" disabled>Wybierz</button>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="panel market-panel">
+        <div class="panel-head">
+          <h2>Zawodnicy</h2>
+          <span class="count" id="market-count">0</span>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="search" placeholder="Szukaj gracza lub klubu…">
+          <select id="filter-pos"><option value="ALL">Pozycja</option><option>GKP</option><option>DEF</option><option>MID</option><option>FWD</option></select>
+          <select id="filter-club"><option value="">Klub</option></select>
+          <select id="filter-status"><option value="">Status</option><option value="available">Dostępny</option><option value="injured">Kontuzjowany</option></select>
+        </div>
+        <div class="table-wrap">
+          <table class="player-table">
+            <thead><tr></tr></thead>
+            <tbody id="player-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel squad-panel">
+        <div class="panel-head">
+          <h2>Mój skład</h2>
+          <span class="count" id="squad-count">0/15</span>
+        </div>
+        <div class="squad-limit-msg" id="squad-limit-msg"></div>
+        <div id="squad-content"></div>
+      </section>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
