@@ -317,6 +317,14 @@ select option { background: var(--surface); color: var(--text); }
 .pl-actions { white-space: nowrap; }
 .pl-actions button + button { margin-left: 4px; }
 
+/* Injury / availability flag */
+.injury-tag {
+  display: inline-block; font-size: 0.62rem; font-weight: 700;
+  color: #ffb3bd; background: rgba(242, 78, 94, 0.14);
+  border: 1px solid rgba(242, 78, 94, 0.35); border-radius: 3px;
+  padding: 1px 5px; margin-left: 5px; white-space: nowrap; vertical-align: middle;
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 900px) {
   .main-grid { grid-template-columns: 1fr; }

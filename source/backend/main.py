@@ -166,11 +166,31 @@ async def startup():
         proj = draft_projection(p, app.state.clubs_map, odds_data)
         pos_code = int(p.get("pos") or p.get("element_type") or 3)
         team_id = int(p.get("team") or 0)
-        availability = p.get("availability") or 1
-        if isinstance(availability, str):
-            status = "injured" if "injured" in str(availability).lower() else "available"
+        # FPL status codes: a=available, d=doubtful, i=injured, s=suspended, u=unavailable
+        raw_status = str(p.get("status") or "a").lower()
+        chance = p.get("chance_of_playing_next_round")
+        if chance is None:
+            chance = p.get("chance_of_playing_this_round")
+        if raw_status == "a" and (chance is None or chance >= 100):
+            status = "available"
+        elif raw_status == "i":
+            status = "injured"
+        elif raw_status == "s":
+            status = "suspended"
+        elif raw_status == "u":
+            status = "unavailable"
+        elif raw_status == "d" or (chance is not None and chance < 100):
+            status = "doubtful"
         else:
-            status = STATUS.get(int(availability), "available")
+            status = "available"
+        news = (p.get("news") or "").strip()
+        injury_flag = "" if status == "available" else {
+            "injured": "Kontuzja",
+            "doubtful": "Wątpliwy",
+            "suspended": "Zawieszony",
+            "unavailable": "Niedostępny",
+        }.get(status, "Niedostępny")
+        chance_pct = int(chance) if isinstance(chance, (int, float)) else None
 
         players.append({
             "id": str(p.get("id", "")),
@@ -182,6 +202,9 @@ async def startup():
             "position_code": pos_code,
             "club": app.state.clubs_map.get(team_id, "—"),
             "status": status,
+            "injury_flag": injury_flag,
+            "chance": chance_pct,
+            "news": news,
             "price": round(float(p.get("now_cost") or p.get("price") or 0) / 10.0, 1),
             "points_last_season": float(p.get("ep") or p.get("total_points") or 0),
             "form": float(p.get("form") or 0),

@@ -289,6 +289,13 @@
       '<button class="btn-taken" onclick="markTaken(\'' + p.id + '\')">Zajęty</button>';
   }
 
+  function injuryTag(p) {
+    if (!p.injury_flag) return '';
+    var c = (p.chance !== null && p.chance !== undefined) ? ' ' + p.chance + '%' : '';
+    var tip = esc(p.news || p.injury_flag);
+    return ' <span class="injury-tag" title="' + tip + '">⚕ ' + esc(p.injury_flag) + c + '</span>';
+  }
+
   function renderMarket() {
     var q = (document.getElementById('search').value || '').trim().toLowerCase();
     var pos = document.getElementById('filter-pos').value;
@@ -300,7 +307,11 @@
     var filtered = players.filter(function (p) {
       if (pos && pos !== 'ALL' && p.position !== pos) return false;
       if (club && p.club !== club) return false;
-      if (status && p.status !== status) return false;
+      if (status === 'fit') {
+        if (p.status !== 'available' || taken[p.id]) return false;
+      } else if (status === 'unfit') {
+        if (p.status === 'available') return false;
+      }
       if (q && p.name.toLowerCase().indexOf(q) === -1
           && (p.full_name || '').toLowerCase().indexOf(q) === -1
           && p.club.toLowerCase().indexOf(q) === -1) return false;
@@ -329,7 +340,7 @@
             '<span class="pos-badge ' + p.position.toLowerCase() + '">' + p.position + '</span>' +
             '<div class="pcard-id">' +
               '<div class="pcard-name">' + esc(p.name) + '</div>' +
-              '<div class="pcard-club">' + esc(p.club) + ' · £' + p.price.toFixed(1) + 'm</div>' +
+              '<div class="pcard-club">' + esc(p.club) + ' · £' + p.price.toFixed(1) + 'm' + injuryTag(p) + '</div>' +
             '</div>' +
             '<div class="pcard-ds" style="color:' + scoreTextColor(ds) + '">' + ds + '</div>' +
           '</div>' +
@@ -357,7 +368,7 @@
         var bg = isTaken ? 'transparent' : scoreColor(ds);
         var btnHtml = actionButtons(p, isTaken, alreadyMine, limitReached);
         html += '<tr class="' + (isTaken ? 'taken' : '') + '" style="background:' + bg + '">' +
-          '<td><span class="pl-name">' + esc(p.name) + '</span><br><span class="pl-club">' + esc(p.club) + '</span></td>' +
+          '<td><span class="pl-name">' + esc(p.name) + injuryTag(p) + '</span><br><span class="pl-club">' + esc(p.club) + '</span></td>' +
           '<td><span class="pos-dot ' + p.position.toLowerCase() + '"></span>' + p.position + '</td>' +
           '<td class="right pl-price">£' + p.price.toFixed(1) + 'm</td>' +
           '<td class="right pl-pts">' + (p.points_last_season || 0).toFixed(0) + '</td>' +
